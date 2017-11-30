@@ -17,4 +17,15 @@
 10. 位于当前应用jar包之内的application.properties和YAML配置内容。
 11. 在@Configuration注解修改的类中，通过@PropertySource注解定义的属性。
 12. 应用默认属性，使用SpringApplication.setDefaultProperties定义的内容。
-优先级按上面的顺序由高到低，数字越小优先级越高。
+
+优先级按上面的顺序由高到低，数字越小优先级越高。如果springBoot在优先级更高的位置找到了配置，那么它就会无视优先级低的配置。
+
+SpringApplication类默认会把以“--”开头的命令行参数转化成应用中可以使用的配置参数，如“--name=Alex”会设置配置参数“name”的值为“Alex”。如果不需要这个功能，可以通过“SpringApplication.setAddCommandLineProperties(false)”禁用解析命令行参数。
+
+属性文件是最常见的管理配置属性的方式，SpringBoot提供的SpringApplication类会搜索并加载application.properties文件来获取配置属性值。SpringApplication类会在下面位置搜索该文件：
+* 当前目录的“/config”子目录
+* 当前目录
+* classpath中的“/config”包
+* classpath
+上面的顺序也表示了该位置上包含的属性文件的优先级。优先级按照从高到低的顺序排列。可以通过“spring.config.name”配置属性来指定不同的属性文件名称。也可以通过“spring.config.location”来添加额外的属性文件的搜索路径。如果应用中包含多个profile，可以为每个profile定义各自的属性文件，按照“application-{profile}”来命名。
+
