@@ -53,5 +53,121 @@ logging.file=myapp.log
 
 **部署SpringBoot项目到JavaEE容器**
 1. 修改启动类，继承SpringBootServletInitializer并重写configure方法：
+```
+public class SpringBootSampleApplication extends SpringBootServletInitializer{
+   private static final Logger logger = LoggerFactory.getLogger(SpringBootSampleApplication.class);
+   @Override
+   protected SpringApplicationBuilder configure(SpringApplicationBuilder builder){
+      return builder.sources(this.getClass());
+   }
+}
+```
+2. 修改pom文件中jar为war
+```
+<!-- <packaging>jar</packaging> -->
+<packaging>war</packaging>
+```
+3. 修改pom文件，排除Tomcat插件
+```
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+  <exclusions>
+    <exclusion>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-tomcat</artifactId>
+    </exclusion>
+  </exclusions>
+</dependency>
+```
+4. 打包部署到服务器，使用命令mvn clean package打包后，同一般J2EE项目一样部署到web容器。
 
+**使用profile区分环境**
+SpringBoot可以在“配置文件”、“Java代码”、“日志配置”中来配置profile区分不同环境执行不同的结果。
+1. 配置文件
+   使用配置文件application.yml和application.properties有所区别
+   以application.properties为例，通过文件名来区分环境application-{profile}.properties
+   application.properties
+   ```
+   app.name=myApp
+   spring.profiles.active=dev
+   server.port=8080
+   ```
+   application-dev.properties
+   ```
+   server.port=8081
+   ```
+   application-pre.properties
+   ```
+   server.port=8082
+   ```
+   在启动程序的时候通过添加--spring.profiles.active={profile}来指定具体使用的配置。
+   例如我们执行java -jar demo.jar --spring.profiles.active=dev，那么上面3个文件中的内容将被如何应用呢？
+   SpringBoot会先加载默认的配置文件，然后使用具体指定的profile中的配置去覆盖默认配置。
+   app.name只存在于默认文件application.properties中，因为指定环境中不存在相同的配置，所以不会被覆盖。
+   server.port默认为8080，但是我们指定了环境后，将会被覆盖。如果指定的是pre环境，server.port值为8082。
+   spring.profiles.active默认指定dev环境，如果我们在运行时指定--spring.profiles.active=pre，那么将应用pre环境，最终server.port的值为8082。
+2. Java类中的@Profile注解
+   下面2个不同的类实现了同一个接口，@Profile注解指定了具体环境。
+   ```
+   //接口定义
+   public interface SendMessage{
+      public void send();
+   }
 
+   //Dev环境实现类
+   @Component
+   @Profile("dev")
+   public class DevSendMessage implements SendMessage{
+      @Override
+      public void send(){
+         System.out.println("====Dev Send()====");
+      }
+   }
+
+   //pre环境实现类
+   @Component
+   @Profile("pre")
+   public class PreSendMessage implements SendMessage{
+      @Override
+      public void send(){
+         System.out.println("====Pre Send()====");
+      }
+   }
+
+   //启动类
+   @SpringBootApplication
+   public class ProfileDemoApplication{
+      @Value("app.name")
+      private String name;
+      @Autowired
+      private SendMessage sendMessage;
+     
+      @PostConstruct
+      public void init(){
+         //会根据profile指定的环境实例化对应的类
+         sendMessage.send();
+      }
+   }
+   ```
+3. logback-spring.xml也支持有节点来支持区分
+   ```
+   <?xml version="1.0" encoding="UTF-8"?>
+   <configuration>
+     <include resource="org/springframework/boot/logging/logback/base.xml" />
+     <logger name="org.springframework.web" level="INFO" />
+
+     <springProfile name="default">
+       <logger name="org.springboot.sample" level="TRACE" />
+     </springProfile>
+
+     <springProfile name="dev">
+       <logger name="org.springboot.sample" level="DEBUG" />
+     </springProfile>
+
+     <springProfile name="pre">
+       <logger name="org.springboot.sample" level="INFO" />
+     </springProfile>
+   </configuration>
+   ```
+   文件名不要用logback.xml，请使用logback-spring.xml。
