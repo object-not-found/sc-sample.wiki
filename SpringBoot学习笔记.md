@@ -33,7 +33,7 @@ SpringApplication类默认会把以“--”开头的命令行参数转化成应�
 
 **Tomcat**
 Tomcat是SpringBoot的默认容器，下面是几个常用的配置：
-`public`
+```
 #  tomcat最大线程数，默认200
 server.tomcat.max-threads=800
 #  tomcat的URI编码
@@ -49,3 +49,9 @@ server.tomcat.accesslog.directory=
 logging.path=H:/springboot-tomcat-tmp
 #  日志文件名称，默认为spring.log
 logging.file=myapp.log
+```
+
+**部署SpringBoot项目到JavaEE容器**
+1. 修改启动类，继承SpringBootServletInitializer并重写configure方法：
+
+
