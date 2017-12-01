@@ -30,4 +30,3 @@ SpringApplication类默认会把以“--”开头的命令行参数转化成应�
 上面的顺序也表示了该位置上包含的属性文件的优先级。优先级按照从高到低的顺序排列。可以通过“spring.config.name”配置属性来指定不同的属性文件名称。也可以通过“spring.config.location”来添加额外的属性文件的搜索路径。如果应用中包含多个profile，可以为每个profile定义各自的属性文件，按照“application-{profile}”来命名。
 
 我们在项目启动的时候，有时候需要先启动一些初始化的类，以前比较常见的做法是写在static块中，SpringBoot提供了一个CommandLineRunner接口，实现这个接口的类总是会被优先启动，并优先执行CommandLineRunner接口中提供的run()方法。如果有多个CommandLineRunner接口的实现类，可以通过@Order来规定所有实现类的运行顺序，value值越小执行优先级越高。
-
