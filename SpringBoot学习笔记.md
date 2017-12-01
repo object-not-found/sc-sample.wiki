@@ -101,8 +101,8 @@ SpringBoot可以在“配置文件”、“Java代码”、“日志配置”中
    ```
    server.port=8082
    ```
-   在启动程序的时候通过添加--spring.profiles.active={profile}来指定具体使用的配置。
-   例如我们执行java -jar demo.jar --spring.profiles.active=dev，那么上面3个文件中的内容将被如何应用呢？
+*  在启动程序的时候通过添加--spring.profiles.active={profile}来指定具体使用的配置。
+*  例如我们执行java -jar demo.jar --spring.profiles.active=dev，那么上面3个文件中的内容将被如何应用呢？
    SpringBoot会先加载默认的配置文件，然后使用具体指定的profile中的配置去覆盖默认配置。
    app.name只存在于默认文件application.properties中，因为指定环境中不存在相同的配置，所以不会被覆盖。
    server.port默认为8080，但是我们指定了环境后，将会被覆盖。如果指定的是pre环境，server.port值为8082。
