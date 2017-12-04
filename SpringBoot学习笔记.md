@@ -171,3 +171,19 @@ SpringBoot可以在“配置文件”、“Java代码”、“日志配置”中
    </configuration>
    ```
    文件名不要用logback.xml，请使用logback-spring.xml。
+
+**端点监控**
+在SpringBoot中加入端点监控模块spring-boot-starter-actuator只需要加入依赖即可，
+```
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+```
+actuator模块中实现了一些原生端点，根据端点的作用，可以将原生端点分为三大类:
+* 应用配置类：获取应用程序中加载的应用配置、环境变量、自动化配置报告等与SpringBoot应用密切相关的配置类信息。
+  SpringBoot为了改善传统Spring应用繁杂的配置内容，采用了包扫描和自动化配置的机制来加载原本集中于XML文件中的各项内容，这样使得整个应用的实例创建和依赖关系等信息都被离散到了各个配置类的注解上从而使分析整个应用中资源和实例的各种关系变得非常困难。这类端点可以帮助我们获取一系列关于Spring应用配置内容的详细报告比如自动化配置的报告，Bean创建的报告，环境属性的报告等。
+  /autoconfig：该端点用来获取应用的自动化配置报告，其中包括所有自动化配置的候选项。同时还列出了每个候选项是否满足自动化配置的各个先决条件。所以，该端点可以帮助我们方便地找到一些自动化配置为什么没有生效的具体原因。该报告内容将自动化配置内容分为以下两个部分。
+
+* 度量指标类：获取应用程序运行过程中用于监控的度量指标，比如内存信息、线程池信息、HTTP请求统计等。
+* 操作控制类：提供了对应用的关闭等操作类功能。
